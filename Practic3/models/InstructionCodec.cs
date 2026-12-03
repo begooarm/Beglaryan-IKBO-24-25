@@ -18,6 +18,32 @@ public static class InstructionCodec
         }
     }
 
+    public static Instruction Decode(byte[] program, ref int position)
+    {
+        Operation operation = (Operation)(program[position] & 63);
+        int size = GetSize(operation);
+        if (program.Length - position < size)
+            throw new FormatException($"Неполная команда на позиции {position}.");
+
+        uint bits = 0;
+        for (int i = 0; i < size; i++)
+            bits |= (uint)program[position++] << (8 * i);
+
+        int b = (int)(bits >> 6) & 7;
+        int c = (int)(bits >> 9);
+        switch (operation)
+        {
+            case Operation.Load:
+                return new Instruction(operation, b, c & 4194303);
+            case Operation.Read:
+                return new Instruction(operation, b, c & 7);
+            case Operation.Store:
+                return new Instruction(operation, b, c & 255, (int)(bits >> 17) & 7);
+            default:
+                return new Instruction(operation, b, c & 4095);
+        }
+    }
+
     public static byte[] Encode(Instruction instruction)
     {
         int bits = (int)instruction.A | (instruction.B << 6) | (instruction.C << 9);

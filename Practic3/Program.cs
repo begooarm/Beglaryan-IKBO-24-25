@@ -31,7 +31,19 @@ public class Program
                 return 0;
             }
 
+            if (args.Length == 5 && args[0] == "run")
+            {
+                if (!int.TryParse(args[3], out int first) || !int.TryParse(args[4], out int last))
+                    throw new ArgumentException("Границы диапазона должны быть целыми числами.");
+
+                VirtualMachine machine = new();
+                machine.Run(File.ReadAllBytes(args[1]));
+                machine.WriteDump(args[2], first, last);
+                return 0;
+            }
+
             Console.Error.WriteLine("assemble <source.csv> <program.bin> [--test]");
+            Console.Error.WriteLine("run <program.bin> <dump.csv> <first> <last>");
             return 1;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException or ArgumentException)
