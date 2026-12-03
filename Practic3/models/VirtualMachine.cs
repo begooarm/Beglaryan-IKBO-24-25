@@ -23,6 +23,9 @@ public class VirtualMachine
                     ulong address = (ulong)registers[command.B] + (uint)command.C;
                     memory[GetAddress(address)] = registers[command.D];
                     break;
+                case Operation.Bswap:
+                    registers[command.B] = System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(memory[command.C]);
+                    break;
                 default:
                     throw new FormatException($"Операция {command.A} не поддерживается.");
             }
