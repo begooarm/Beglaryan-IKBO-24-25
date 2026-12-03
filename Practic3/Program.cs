@@ -16,9 +16,17 @@ public class Program
 
                 Assembler assembler = new();
                 List<Instruction> program = assembler.Parse(args[1]);
-                if (test)
-                    foreach (Instruction instruction in program)
-                        Console.WriteLine(instruction);
+                using MemoryStream output = new();
+                foreach (Instruction instruction in program)
+                {
+                    byte[] bytes = InstructionCodec.Encode(instruction);
+                    output.Write(bytes);
+                    if (test)
+                        Console.WriteLine(string.Join(", ", bytes.Select(value => $"0x{value:X2}")));
+                }
+
+                File.WriteAllBytes(args[2], output.ToArray());
+                Console.WriteLine($"Размер программы в байтах: {output.Length}");
 
                 return 0;
             }
